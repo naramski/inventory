@@ -888,17 +888,12 @@ struct DefaultsConfig {
     model_id: u64,
     #[serde(default = "default_ready_to_deploy_status")]
     ready_to_deploy_status: String,
-    /// Estimated price of a replacement laptop, in euros (budget).
-    #[serde(default = "default_laptop_budget")]
-    laptop_budget: f64,
+    /// Mean price of a replacement laptop, in euros (budget).
+    mean_laptop_price: f64,
 }
 
 fn default_ready_to_deploy_status() -> String {
     "Ready to Deploy".to_owned()
-}
-
-fn default_laptop_budget() -> f64 {
-    1900.0
 }
 
 fn is_supported_os(device: &IntuneDevice) -> bool {
@@ -1487,7 +1482,7 @@ impl App {
     fn report_budget(&self, columns: usize) -> Result<()> {
         let licenses = self.get_snipe_licenses()?;
         let mut cashflow = license_cashflow(&licenses, &today())?;
-        add_laptop_replacements(&mut cashflow, &self.get_snipe_devices()?, self.config.defaults.laptop_budget);
+        add_laptop_replacements(&mut cashflow, &self.get_snipe_devices()?, self.config.defaults.mean_laptop_price);
         for warning in &cashflow.warnings {
             eprintln!("⚠️  {warning}");
         }
@@ -2014,7 +2009,7 @@ fn employee_names(employee: &Value) -> (String, String) {
                     defaults: DefaultsConfig {
                         model_id: 1,
                         ready_to_deploy_status: "Ready to Deploy".into(),
-                        laptop_budget: 1900.0,
+                        mean_laptop_price: 1900.0,
                     },
                 },
                 graph_token: String::new(),
